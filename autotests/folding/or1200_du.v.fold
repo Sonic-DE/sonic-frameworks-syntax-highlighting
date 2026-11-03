@@ -1800,4 +1800,14 @@ assign spr_dat_o = 32'h0000_0000;
 
 `endif
 
+//
+// Members of an array are not port connections
+//
+assign du_hit = gen_du[0].hit & gen_du[1].u_cmp.hit & du_top.hit;
+
+//
+// Signed, upper case and unknown digit literals
+//
+assign du_lit = {8'sd5, 8'HA5, 4'b1??0};
+
 <endfold id='1'>endmodule</endfold id='1'>
