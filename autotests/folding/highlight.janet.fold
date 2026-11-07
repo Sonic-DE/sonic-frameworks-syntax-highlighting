@@ -1,6 +1,5 @@
-# Adversarial Janet sample for Janet.xml validation.
-# Every construct here is legal Janet 1.42.1; see README.md for the
-# features the syntax definition deliberately approximates.
+# Adversarial Janet sample for janet.xml validation.
+# Janet's reader accepts every construct here.
 
 (def simple `one backtick`)
 (def multi ``two backticks, may hold ` a single one``)
@@ -19,9 +18,11 @@
 (def nested (map |(+ $ (get {:a 1} :a)) @[-1 0 1]))
 
 # hash comment to end of line
-(def hash-comment-test 1) # trailing hash comment
-; semicolon comment to end of line
-(def semi-comment-test 2) ; trailing semicolon comment
+# TODO alert words: FIXME BUG WARNING NOTE XXX HACK - rendered via the shared ##Alerts rules
+(def hash-comment-test 1) # trailing hash comment with TODO marker
+# a semicolon splices the value after it, it doesn't start a comment
+(def splice-test [;(range 3) ;[:TODO :FIXME] ;quoted])
+(def splice-call (+ ;splice-test 1)) # ; inside a comment, with a FIXME marker
 
 (def radix-binary 2r1011)
 (def radix-base36 36rZZ)
@@ -34,6 +35,15 @@
 (def float 3.14)
 (def negative -42)
 (def plus-signed +17)
+(def radix-leading-zero 02r11)
+(def radix-fraction 2r1.01&-11)
+(def hex-fraction 0x1.8p-3)
+(def leading-point .5)
+(def negative-leading-point -.25e3)
+(def trailing-point 1.)
+(def double-underscore 1__0)
+(def typed-numbers [10:n -5:s 0xff:u 2r11:s 1_000:u])
+(def not-numbers [..5 a.5 - + ...])
 
 (def escapes "line\n tab\t return\r null\z bell\a esc\e quote\" slash\\")
 (def escapes-hex "A\x42 a\x61")
