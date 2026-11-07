@@ -159,13 +159,16 @@
         <keyword attribute="Control Flow" context="#stay" String="coreMacros"/>
         <keyword attribute="Preprocessor" context="#stay" String="preprocessor"/>
         <keyword attribute="Constant" context="#stay" String="constants"/>
-        <RegExpr attribute="BaseN" context="#stay" String="[+-]?(?:0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|(?:\d{1,2}r|[1-9]\d*)r[0-9A-Za-z](?:_?[0-9A-Za-z])*)"/>
-        <RegExpr attribute="Float" context="#stay" String="[+-]?\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?(?:[eE][+-]?\d+)?"/>
+        <!-- The suffixes :n, :s and :u select a number, int/s64 or int/u64. -->
+        <RegExpr attribute="BaseN" context="#stay" String="[+-]?(?:0x(?:[0-9A-Fa-f][0-9A-Fa-f_]*\.?[0-9A-Fa-f_]*|\.[0-9A-Fa-f][0-9A-Fa-f_]*)(?:[pP&amp;][+-]?[0-9A-Fa-f]+)?|\d{1,2}r(?:[0-9A-Za-z][0-9A-Za-z_]*\.?[0-9A-Za-z_]*|\.[0-9A-Za-z][0-9A-Za-z_]*)(?:&amp;[+-]?[0-9A-Za-z]+)?)(?::[nsu]\b)?"/>
+        <RegExpr attribute="Float" context="#stay" String="[+-]?(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE&amp;][+-]?\d+)?(?::[nsu]\b)?"/>
         <RegExpr attribute="Keyword" context="Keyword Tail" String=":&symb;"/>
         <RegExpr attribute="Variable" context="#stay" String="&symb;"/>
       </context>
 
-      <context name="Comment" attribute="Comment" lineEndContext="#pop"/>
+      <context name="Comment" attribute="Comment" lineEndContext="#pop">
+        <IncludeRules context="##Alerts" />
+      </context>
 
       <!-- The name introduced by a defining form. -->
       <context name="Defined Name" attribute="Definition" lineEndContext="#stay" fallthroughContext="#pop">
