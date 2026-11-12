@@ -15,6 +15,8 @@
 #include "theme.h"
 #include "themedata_p.h"
 
+#include <QTextCursor>
+
 Q_DECLARE_METATYPE(QTextBlock)
 
 using namespace KSyntaxHighlighting;
@@ -201,24 +203,46 @@ void SyntaxHighlighter::highlightBlock(const QString &text)
     d->foldingRegions.clear();
     auto newState = highlightLine(text, *previousState);
 
+    const auto nextBlock = currentBlock().next();
     auto data = dynamic_cast<TextBlockUserData *>(currentBlockUserData());
     if (!data) { // first time we highlight this
         data = new TextBlockUserData;
         data->state = std::move(newState);
         data->foldingRegions = d->foldingRegions;
         setCurrentBlockUserData(data);
-        return;
+        // a block inserted before an already highlighted one can change that one's start state
+        if (!nextBlock.userData()) {
+            return;
+        }
+    } else {
+        if (data->state == newState && data->foldingRegions == d->foldingRegions) { // we ended up in the same state, so we are done here
+            return;
+        }
+        data->state = std::move(newState);
+        data->foldingRegions = d->foldingRegions;
     }
 
-    if (data->state == newState && data->foldingRegions == d->foldingRegions) { // we ended up in the same state, so we are done here
-        return;
-    }
-    data->state = std::move(newState);
-    data->foldingRegions = d->foldingRegions;
-
-    const auto nextBlock = currentBlock().next();
     if (nextBlock.isValid()) {
-        QMetaObject::invokeMethod(this, "rehighlightBlock", Qt::QueuedConnection, Q_ARG(QTextBlock, nextBlock));
+        // a QTextBlock doesn't survive the document text being replaced and block numbers shift
+        // on edits, so queue cursors; don't move them, setPosition() would lay out the block
+        const QTextCursor cursor(currentBlock());
+        const QTextCursor nextCursor(nextBlock);
+        QMetaObject::invokeMethod(
+            this,
+            [this, cursor, nextCursor]() {
+                if (nextCursor.document() != document()) {
+                    return;
+                }
+                // both are in the same block if the blocks were joined or the text was replaced
+                auto block = nextCursor.block();
+                if (block == cursor.block()) {
+                    block = block.next();
+                }
+                if (block.isValid()) {
+                    rehighlightBlock(block);
+                }
+            },
+            Qt::QueuedConnection);
     }
 }
 
