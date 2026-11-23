@@ -1,0 +1,78 @@
+<beginfold id='1'>/*</beginfold id='1'> Qt Style Sheet test file, TODO: alert in a comment
+   over several lines <endfold id='1'>*/</endfold id='1'>
+
+<beginfold id='1'>/*</beginfold id='1'> selectors <endfold id='1'>*/</endfold id='1'>
+* <beginfold id='2'>{</beginfold id='2'> color: black; <endfold id='2'>}</endfold id='2'>
+QWidget, QFrame > QLabel, QDialog QPushButton <beginfold id='2'>{</beginfold id='2'> color: white; <endfold id='2'>}</endfold id='2'>
+.QPushButton, QPushButton#okButton, ns--Widget <beginfold id='2'>{</beginfold id='2'> color: red; <endfold id='2'>}</endfold id='2'>
+QLabel#my\.label, QLabel#кнопка <beginfold id='2'>{</beginfold id='2'> color: red; <endfold id='2'>}</endfold id='2'>
+QPushButton[flat="false"], QLabel[text='a'], QLabel[class~="b"] <beginfold id='2'>{</beginfold id='2'> color: red; <endfold id='2'>}</endfold id='2'>
+QLabel[text|="a"], QLabel[text^="b"], QLabel[text$="c"], QLabel[text*=d] <beginfold id='2'>{</beginfold id='2'> color: red; <endfold id='2'>}</endfold id='2'>
+QPushButton:hover:!pressed, QLineEdit:edit-focus, QWidget:unknown <beginfold id='2'>{</beginfold id='2'> color: red; <endfold id='2'>}</endfold id='2'>
+QScrollBar::handle:vertical, QScrollBar::first, QSlider::tick-mark, QTabBar::unknown <beginfold id='2'>{</beginfold id='2'> width: 12px; <endfold id='2'>}</endfold id='2'>
+QMdiSubWindow::minimize-button, QMdiSubWindow::maximize-button, QMdiSubWindow::sys-menu <beginfold id='2'>{</beginfold id='2'> width: 1em; <endfold id='2'>}</endfold id='2'>
+
+<beginfold id='1'>/*</beginfold id='1'> properties <endfold id='1'>*/</endfold id='1'>
+QWidget <beginfold id='2'>{</beginfold id='2'>
+    background: url(:/images/back.png) repeat-x top left;
+    background-image: url( "images/a b.png" );
+    border: 1px solid rgba(255, 0, 0, 75%);
+    border-image: url(a.png) 3 3 3 3 round stretch;
+    border-style: native;
+    outline-width: 2px;
+    font: bold italic 12pt "Noto Sans", 'Noto \'Serif\'';
+    font-family: "Noto \
+Sans";
+    font-variant: small-caps;
+    text-transform: uppercase;
+    font-kerning: none;
+    letter-spacing: -0.5px;
+    width: +.5ex;
+    position: static;
+    -qt-background-role: base;
+    -qt-style-features: background-gradient;
+    combobox-popup: 0;
+    titlebar-close-icon: url(close.svg);
+    qproperty-iconSize: 16px 16px;
+    COLOR: Red;
+    unknown-property: unknown-value;
+    color <beginfold id='1'>/*</beginfold id='1'> comment <endfold id='1'>*/</endfold id='1'> : blue !important;
+    color: blue ! IMPORTANT
+<endfold id='2'>}</endfold id='2'>
+
+<beginfold id='1'>/*</beginfold id='1'> colors <endfold id='1'>*/</endfold id='1'>
+QWidget <beginfold id='2'>{</beginfold id='2'>
+    color: #f00;
+    color: #ff0000;
+    color: #80ff0000;
+    color: #fff000000;
+    color: #ffff00000000;
+    color: hsva(120, 100%, 50%, 0.5);
+    color: palette(highlighted-text);
+    color: palette(no-role);
+    color: transparent;
+    <beginfold id='1'>/*</beginfold id='1'> not colors <endfold id='1'>*/</endfold id='1'>
+    color: #;
+    color: #ff;
+    color: #ff00;
+    color: #ff000;
+    color: #ff00000;
+    color: #ff00000000;
+    color: #ff000000000;
+    color: #ff00000000000;
+    color: #xyz;
+<endfold id='2'>}</endfold id='2'>
+
+<beginfold id='1'>/*</beginfold id='1'> gradients <endfold id='1'>*/</endfold id='1'>
+QWidget <beginfold id='2'>{</beginfold id='2'>
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, spread:pad, coordinatemode:logical,
+                                stop:0 white, stop: 0.4 rgb(10, 20, 30), stop:1 #0f0);
+    background: qradialgradient(cx:0.5, cy:0.5, radius:1, fx:0.5, fy:0.5, coordinatemode:object, stop:0 palette(dark));
+    background: qconicalgradient(cx:0.5, cy:0.5, angle:30, stop:0 green)
+<endfold id='2'>}</endfold id='2'>
+
+<beginfold id='1'>/*</beginfold id='1'> declarations without a selector <endfold id='1'>*/</endfold id='1'>
+color: red; border: none;
+qproperty-text: "a;b";
+
+QLabel <beginfold id='2'>{</beginfold id='2'> <endfold id='2'>}</endfold id='2'>

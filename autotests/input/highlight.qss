@@ -1,0 +1,78 @@
+/* Qt Style Sheet test file, TODO: alert in a comment
+   over several lines */
+
+/* selectors */
+* { color: black; }
+QWidget, QFrame > QLabel, QDialog QPushButton { color: white; }
+.QPushButton, QPushButton#okButton, ns--Widget { color: red; }
+QLabel#my\.label, QLabel#кнопка { color: red; }
+QPushButton[flat="false"], QLabel[text='a'], QLabel[class~="b"] { color: red; }
+QLabel[text|="a"], QLabel[text^="b"], QLabel[text$="c"], QLabel[text*=d] { color: red; }
+QPushButton:hover:!pressed, QLineEdit:edit-focus, QWidget:unknown { color: red; }
+QScrollBar::handle:vertical, QScrollBar::first, QSlider::tick-mark, QTabBar::unknown { width: 12px; }
+QMdiSubWindow::minimize-button, QMdiSubWindow::maximize-button, QMdiSubWindow::sys-menu { width: 1em; }
+
+/* properties */
+QWidget {
+    background: url(:/images/back.png) repeat-x top left;
+    background-image: url( "images/a b.png" );
+    border: 1px solid rgba(255, 0, 0, 75%);
+    border-image: url(a.png) 3 3 3 3 round stretch;
+    border-style: native;
+    outline-width: 2px;
+    font: bold italic 12pt "Noto Sans", 'Noto \'Serif\'';
+    font-family: "Noto \
+Sans";
+    font-variant: small-caps;
+    text-transform: uppercase;
+    font-kerning: none;
+    letter-spacing: -0.5px;
+    width: +.5ex;
+    position: static;
+    -qt-background-role: base;
+    -qt-style-features: background-gradient;
+    combobox-popup: 0;
+    titlebar-close-icon: url(close.svg);
+    qproperty-iconSize: 16px 16px;
+    COLOR: Red;
+    unknown-property: unknown-value;
+    color /* comment */ : blue !important;
+    color: blue ! IMPORTANT
+}
+
+/* colors */
+QWidget {
+    color: #f00;
+    color: #ff0000;
+    color: #80ff0000;
+    color: #fff000000;
+    color: #ffff00000000;
+    color: hsva(120, 100%, 50%, 0.5);
+    color: palette(highlighted-text);
+    color: palette(no-role);
+    color: transparent;
+    /* not colors */
+    color: #;
+    color: #ff;
+    color: #ff00;
+    color: #ff000;
+    color: #ff00000;
+    color: #ff00000000;
+    color: #ff000000000;
+    color: #ff00000000000;
+    color: #xyz;
+}
+
+/* gradients */
+QWidget {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, spread:pad, coordinatemode:logical,
+                                stop:0 white, stop: 0.4 rgb(10, 20, 30), stop:1 #0f0);
+    background: qradialgradient(cx:0.5, cy:0.5, radius:1, fx:0.5, fy:0.5, coordinatemode:object, stop:0 palette(dark));
+    background: qconicalgradient(cx:0.5, cy:0.5, angle:30, stop:0 green)
+}
+
+/* declarations without a selector */
+color: red; border: none;
+qproperty-text: "a;b";
+
+QLabel { }
