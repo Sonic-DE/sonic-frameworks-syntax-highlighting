@@ -5,6 +5,7 @@ Sonic Frameworks Syntax Highlighting colors code and markup in SonicDE's text ed
 ## Unreleased
 
 - Verilog and SystemVerilog numbers are now colored correctly in every form: signed, written with capital letters, or with unknown digits, plus SystemVerilog's short fill values.
+- Languages that embed each other, such as Markdown and HTML, now keep all of their colors when their definitions are loaded from your own syntax files.
 
 ## 6.31.0 (2026-10-20)
 

@@ -13,8 +13,11 @@
 
 #include <QAbstractTextDocumentLayout>
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QObject>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -152,6 +155,74 @@ private Q_SLOTS:
         runQueuedRehighlights(doc);
 
         QCOMPARE(blockFormats(doc), freshlyHighlightedFormats(shortText));
+    }
+
+    void testDefinitionsIncludingEachOther()
+    {
+        const auto writeDefinition = [](const QString& path, const QByteArray& name, const QByteArray& contexts) {
+            QFile file(path);
+            QVERIFY(file.open(QFile::WriteOnly));
+            file.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<language name=\"" + name
+                + "\" version=\"1\" kateversion=\"5.0\" section=\"Other\" extensions=\"\">\n<highlighting>\n<contexts>\n" + contexts
+                + "</contexts>\n<itemDatas>\n<itemData name=\"Normal\" defStyleNum=\"dsNormal\"/>\n"
+                  "<itemData name=\"Marker\" defStyleNum=\"dsKeyword\"/>\n</itemDatas>\n</highlighting>\n</language>\n");
+        };
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkdir(QStringLiteral("syntax")));
+
+        // loading Outer loads Inner, which includes Outer before the "marker" context has its rules
+        writeDefinition(dir.filePath(QStringLiteral("syntax/outer.xml")),
+            "Test Outer",
+            "<context name=\"main\" attribute=\"Normal\" lineEndContext=\"#stay\">\n"
+            "<DetectChar char=\"&lt;\" attribute=\"Normal\" context=\"##Test Inner\"/>\n"
+            "<IncludeRules context=\"marker\"/>\n</context>\n"
+            "<context name=\"marker\" attribute=\"Normal\" lineEndContext=\"#stay\">\n"
+            "<DetectChar char=\"#\" attribute=\"Marker\" context=\"#stay\"/>\n</context>\n");
+        writeDefinition(dir.filePath(QStringLiteral("syntax/inner.xml")),
+            "Test Inner",
+            "<context name=\"main\" attribute=\"Normal\" lineEndContext=\"#stay\">\n"
+            "<IncludeRules context=\"##Test Outer\"/>\n"
+            "<IncludeRules context=\"##Test Folding\"/>\n</context>\n");
+        writeDefinition(dir.filePath(QStringLiteral("syntax/folding.xml")),
+            "Test Folding",
+            "<context name=\"main\" attribute=\"Normal\" lineEndContext=\"#stay\">\n"
+            "<DetectChar char=\"{\" attribute=\"Normal\" context=\"#stay\" beginRegion=\"block\"/>\n"
+            "<DetectChar char=\"}\" attribute=\"Normal\" context=\"#stay\" endRegion=\"block\"/>\n</context>\n");
+        if (QTest::currentTestFailed()) {
+            return;
+        }
+
+        Repository repo;
+        repo.addCustomSearchPath(dir.path());
+        const auto outer = repo.definitionForName(QStringLiteral("Test Outer"));
+        QVERIFY(outer.isValid());
+
+        QTextDocument doc;
+        createLayout(doc);
+        SyntaxHighlighter highlighter(&doc);
+        highlighter.setTheme(m_theme);
+        highlighter.setDefinition(outer);
+        doc.setPlainText(QStringLiteral("#\n<#"));
+
+        const auto formats = blockFormats(doc);
+        QCOMPARE(formats.size(), 2);
+        QCOMPARE(formats.at(0).size(), 1);
+        QCOMPARE(formats.at(0).constFirst().start, 0);
+        QCOMPARE(formats.at(0).constFirst().length, 1);
+        QCOMPARE(formats.at(1).size(), 2);
+        const auto normal = formats.at(1).constFirst();
+        const auto marker = formats.at(1).constLast();
+        QCOMPARE(normal.start, 0);
+        QCOMPARE(normal.length, 1);
+        QCOMPARE(marker.start, 1);
+        QCOMPARE(marker.length, 1);
+        QVERIFY(marker.format != normal.format);
+        QCOMPARE(formats.at(0).constFirst().format, marker.format);
+
+        // the folding regions are only reachable through Inner
+        QVERIFY(outer.foldingEnabled());
     }
 };
 

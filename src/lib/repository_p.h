@@ -20,6 +20,7 @@
 namespace KSyntaxHighlighting
 {
 class Definition;
+class DefinitionData;
 class Repository;
 class Theme;
 
@@ -63,6 +64,9 @@ public:
     int m_formatId = 0;
 
     HighlightingContext m_highlightingContext;
+
+    // definitions whose includes are not resolved yet, only filled while a definition is loaded
+    std::vector<DefinitionData*> m_loadingDefinitions;
 };
 }
 

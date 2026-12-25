@@ -590,6 +590,15 @@ void DefinitionData::loadContexts(QXmlStreamReader &reader)
 
 void DefinitionData::resolveContexts()
 {
+    /**
+     * Resolving a context can load other definitions, which can refer back to this one.
+     * The includes are therefore resolved by the outermost call, once every definition
+     * has all of its rules. Resolving them earlier would copy contexts that are still empty.
+     */
+    auto& loadingDefinitions = RepositoryPrivate::get(repo)->m_loadingDefinitions;
+    const bool isOutermost = loadingDefinitions.empty();
+    loadingDefinitions.push_back(this);
+
     contexts.reserve(contextDatas.size());
 
     /**
@@ -616,17 +625,47 @@ void DefinitionData::resolveContexts()
     contextDatas.clear();
     contextDatas.shrink_to_fit();
 
-    /**
-     * Resolved includeRules.
-     */
-    for (auto &context : contexts) {
-        context.resolveIncludes(*this);
+    if (!isOutermost) {
+        return;
     }
 
-    // when a context includes a folding region this value is Yes, otherwise it remains undetermined
-    if (foldingRegionsState == FoldingRegionsState::Undetermined) {
-        foldingRegionsState = FoldingRegionsState::NoFoldingRegions;
+    /**
+     * Resolved includeRules.
+     * This can load more definitions, which are appended to the list.
+     */
+    for (std::size_t i = 0; i < loadingDefinitions.size(); ++i) {
+        auto* def = loadingDefinitions[i];
+        for (auto& context : def->contexts) {
+            context.resolveIncludes(*def);
+        }
     }
+
+    /**
+     * A definition contains folding regions when one of its included definitions does.
+     * Definitions can include each other, so repeat until nothing changes.
+     */
+    const auto containsFoldingRegions = [](const DefinitionData* def) {
+        return def->foldingRegionsState == FoldingRegionsState::ContainsFoldingRegions;
+    };
+    bool changed = true;
+    while (changed) {
+        changed = false;
+        for (auto* def : loadingDefinitions) {
+            const auto& included = def->immediateIncludedDefinitions;
+            if (!containsFoldingRegions(def) && std::any_of(included.begin(), included.end(), containsFoldingRegions)) {
+                def->foldingRegionsState = FoldingRegionsState::ContainsFoldingRegions;
+                changed = true;
+            }
+        }
+    }
+
+    for (auto* def : loadingDefinitions) {
+        if (def->foldingRegionsState == FoldingRegionsState::Undetermined) {
+            def->foldingRegionsState = FoldingRegionsState::NoFoldingRegions;
+        }
+    }
+
+    loadingDefinitions.clear();
 }
 
 void DefinitionData::loadItemData(QXmlStreamReader &reader)
@@ -856,9 +895,6 @@ DefinitionData::ResolvedContext DefinitionData::resolveIncludedContext(QStringVi
             if (std::find(immediateIncludedDefinitions.begin(), immediateIncludedDefinitions.end(), resolvedDef) == immediateIncludedDefinitions.end()) {
                 immediateIncludedDefinitions.push_back(resolvedDef);
                 resolvedDef->load();
-                if (resolvedDef->foldingRegionsState == FoldingRegionsState::ContainsFoldingRegions) {
-                    foldingRegionsState = FoldingRegionsState::ContainsFoldingRegions;
-                }
             }
         }
         if (contextName.isEmpty()) {
